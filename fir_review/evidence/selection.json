@@ -1,0 +1,106 @@
+{
+  "views": [
+    "ag896",
+    "ag405",
+    "w00"
+  ],
+  "layer": "preserve",
+  "candidates": {
+    "local": {
+      "min_delta_auc": 0.0014873201846944406,
+      "min_delta_recall": -0.0006636393372839722,
+      "mean_recall": 0.25693034159319567,
+      "eligible": true
+    },
+    "half": {
+      "min_delta_auc": 0.003321098286383495,
+      "min_delta_recall": -0.08793642165724047,
+      "mean_recall": 0.28318312944971064,
+      "eligible": false
+    },
+    "small": {
+      "min_delta_auc": 0.0034610284467434527,
+      "min_delta_recall": -0.04085828335282665,
+      "mean_recall": 0.28913851787207,
+      "eligible": false
+    },
+    "limited": {
+      "min_delta_auc": 0.001222885015651931,
+      "min_delta_recall": -0.03391715205460211,
+      "mean_recall": 0.30015787838744523,
+      "eligible": false
+    },
+    "trust": {
+      "min_delta_auc": 0.0006899320315167934,
+      "min_delta_recall": -0.10613689274204047,
+      "mean_recall": 0.27706035623508896,
+      "eligible": false
+    },
+    "near": {
+      "min_delta_auc": -0.0020991041390471255,
+      "min_delta_recall": -0.049340269381754454,
+      "mean_recall": 0.2731663986754748,
+      "eligible": false
+    },
+    "conservative": {
+      "min_delta_auc": 0.0022512092238436976,
+      "min_delta_recall": -0.04231153395998899,
+      "mean_recall": 0.28585356148482327,
+      "eligible": false
+    },
+    "guard": {
+      "min_delta_auc": 0.0015825153172853712,
+      "min_delta_recall": -0.002800893245231917,
+      "mean_recall": 0.2648274975380689,
+      "eligible": true
+    },
+    "gentle": {
+      "min_delta_auc": -0.00032986443202376314,
+      "min_delta_recall": 0.003835835409735533,
+      "mean_recall": 0.26295351829361197,
+      "eligible": false
+    },
+    "detail": {
+      "min_delta_auc": 0.001714052590086168,
+      "min_delta_recall": -0.11259457068263573,
+      "mean_recall": 0.2723357629767783,
+      "eligible": false
+    },
+    "sharp": {
+      "min_delta_auc": 0.0004079417542526276,
+      "min_delta_recall": -0.05822630121987704,
+      "mean_recall": 0.2660332310059427,
+      "eligible": false
+    },
+    "trough": {
+      "min_delta_auc": 0.0020865483492623627,
+      "min_delta_recall": -0.10456775602512036,
+      "mean_recall": 0.2782625726678598,
+      "eligible": false
+    },
+    "thin": {
+      "min_delta_auc": 0.0019618706428501387,
+      "min_delta_recall": -0.12055868731414465,
+      "mean_recall": 0.2701249645003679,
+      "eligible": false
+    },
+    "preserve": {
+      "min_delta_auc": 0.001675309066870967,
+      "min_delta_recall": -0.006175908852614875,
+      "mean_recall": 0.2899181647796064,
+      "eligible": true
+    },
+    "gated": {
+      "min_delta_auc": -0.00045631061806927775,
+      "min_delta_recall": -0.0035018008673614043,
+      "mean_recall": 0.2627077195669375,
+      "eligible": false
+    },
+    "weak": {
+      "min_delta_auc": 0.003046404793927815,
+      "min_delta_recall": -0.007081656922697466,
+      "mean_recall": 0.27692434775861435,
+      "eligible": true
+    }
+  }
+}

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fir-scroll-reader"
+version = "1.4.0"
+description = "Tiled ink-map fusion and offline review for flattened papyrus"
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.0,<3","zarr>=3.1,<4"]
+
+[project.scripts]
+fir-reader = "fir_reader.__main__:main"
+
+[tool.setuptools]
+packages = ["fir_reader"]
+
+[tool.setuptools.package-dir]
+fir_reader = "."
+
+[tool.setuptools.package-data]
+fir_reader = ["reader.js","reader.html","weights.json"]

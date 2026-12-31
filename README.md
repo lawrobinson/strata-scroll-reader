@@ -1,0 +1,47 @@
+# Strata · Scroll Reader
+
+Compare an existing ink prediction with a conservative, direction-aware view of the same patch. Strata keeps the input visible so a reader can check whether a filter strengthens a faint mark or fills the gap between strokes. It works on flattened surface predictions. It does not decode raw CT volumes or generate transcriptions.
+
+**Private review copy** · Reader 1.4 with the Bounded comparison · [Seven-view results](fir_review/RESULTS.md) · [Source credits](sources/README.md)
+
+## Try the offline viewer
+
+Use Python 3.11 or later and NumPy 2. Run these commands from the repository root. Choose new output directories each time.
+
+```sh
+python3 -m pip install "numpy>=2,<3"
+python3 -m fir_reader demo example
+python3 -m fir_reader.inspect_map example/maps/argus.npy inspection --factor 1 --origin 64 64 --size 192
+python3 -m fir_review inspection comparison
+```
+
+Open `comparison/index.html` in a browser. Compare Input map with Bounded, then try Along strokes and Both ends. Click a point to inspect scores. Use the top-fifth view to see where the selected pixels change. The demo generates three synthetic test maps. It contains no manuscript image or research annotation.
+
+## Inspect your own map
+
+Supply a two-dimensional uint8 prediction with high values for stronger ink evidence. NumPy files work directly. Tiled TIFFs require system libtiff and trusted, single-band unsigned 8-bit images with top-left orientation, black zero and tiles up to 1,024 pixels square. For Zarr arrays, install `zarr>=3.1,<4`. Choose a reduction of 1, 2 or 4 to approximate 9 µm per output pixel. Pass row and column on the resulting grid. Window sides are limited to 512 pixels.
+
+```sh
+python3 -m fir_reader.inspect_map map.npy region --factor 1 --origin 0 0 --size 512
+python3 -m fir_review region region-comparison
+```
+
+For a matching fine prediction on a known registered grid, use the relevant [source record](sources/) with `--grids sources/ag896-register.json` in place of the factor. Check source identity and geometry before using any registration. The reader requests context beyond the displayed crop. The CLI processes small tiles and paces its main loop. Imports, individual operations and disk access can still cause short bursts.
+
+The output `bounded.npy` stores unsigned 16-bit scores with 256 units per brightness level. Bounded clips movement toward Along strokes to ±1,024 units. Nearby ranks may change even when the high byte looks identical. These are ranking scores. Always check against the original, especially near narrow gaps.
+
+## Evidence and limits
+
+[See the development comparisons](fir_review/RESULTS.md) across seven previously examined views of five manuscripts. The three PHerc. 841 views informed rule selection. On those views mean recall at a 0.5% false-positive rate on labelled blanks rose from 25.56% to 28.99%. Recall fell on w00, and Bounded still filled 136 of 138 short 841 gaps with both flanks selected. The results establish neither independent reader improvement nor new text.
+
+```sh
+python3 -m fir_review.test_review
+```
+
+This deterministic check covers score limits, ties, partial tiles, seam crossings and conversion. The optional numerical replay requires separately held Strata 1.4 evaluation packs. Place each local pack alongside its corresponding [check file](rescue/) in a separate directory. For example, with 814.zip and 814-check.json in that directory, run the following command. Omit the tag to check all seven.
+
+```sh
+python3 -m fir_review.replay /path/to/packs --tag 814 --cpu .08
+```
+
+The replay verifies pack digests, six scoring layers, area budgets and full spans across tile boundaries. Individual review targets and human answers are excluded. The repository contains aggregate results, code and a synthetic example. Keep source maps, study files and private application material outside this directory. No publication licence has been applied.

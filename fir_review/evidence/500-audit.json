@@ -1,0 +1,136 @@
+{
+  "tag": "500",
+  "chosen": "preserve",
+  "spans": {
+    "original": {
+      "gaps": 188,
+      "visible_flanks": 95.0,
+      "bridged": 95.0,
+      "bridge_rate": 0.5053191489361702,
+      "given_flanks": 1.0,
+      "mid_error": 0.5531914893617021,
+      "ink": 81,
+      "missing": 37.0,
+      "complete": 38.0,
+      "missing_rate": 0.4567901234567901,
+      "ink_mid_error": 0.49382716049382713,
+      "ties": 1544,
+      "take": 31
+    },
+    "along": {
+      "gaps": 188,
+      "visible_flanks": 103.0,
+      "bridged": 103.0,
+      "bridge_rate": 0.5478723404255319,
+      "given_flanks": 1.0,
+      "mid_error": 0.5877659574468085,
+      "ink": 81,
+      "missing": 38.0,
+      "complete": 37.0,
+      "missing_rate": 0.4691358024691358,
+      "ink_mid_error": 0.5185185185185185,
+      "ties": 11,
+      "take": 10
+    },
+    "continuity": {
+      "gaps": 188,
+      "visible_flanks": 120.0,
+      "bridged": 120.0,
+      "bridge_rate": 0.6382978723404256,
+      "given_flanks": 1.0,
+      "mid_error": 0.651595744680851,
+      "ink": 81,
+      "missing": 41.0,
+      "complete": 34.0,
+      "missing_rate": 0.5061728395061729,
+      "ink_mid_error": 0.5555555555555556,
+      "ties": 13,
+      "take": 3
+    },
+    "preserve": {
+      "gaps": 188,
+      "visible_flanks": 97.0,
+      "bridged": 97.0,
+      "bridge_rate": 0.5159574468085106,
+      "given_flanks": 1.0,
+      "mid_error": 0.5531914893617021,
+      "ink": 81,
+      "missing": 38.0,
+      "complete": 38.0,
+      "missing_rate": 0.4691358024691358,
+      "ink_mid_error": 0.49382716049382713,
+      "ties": 1338,
+      "take": 1026
+    }
+  },
+  "versus": {
+    "original": {
+      "auc": {
+        "groups": 27,
+        "delta": 0.0025425110751219338,
+        "draws": 2000,
+        "descriptive_only": false,
+        "delta95": [
+          0.0009334016121395755,
+          0.005252091543725254
+        ],
+        "deletion_range": [
+          0.0018082139571197198,
+          0.0027354629029060495
+        ],
+        "deletion_positive": 27,
+        "deletion_valid": 27
+      },
+      "recall": {
+        "groups": 27,
+        "delta": 0.010548876035754495,
+        "draws": 2000,
+        "descriptive_only": false,
+        "delta95": [
+          -0.0014702282536956587,
+          0.01661799069355865
+        ],
+        "deletion_range": [
+          0.009035980913386199,
+          0.012491156279341498
+        ],
+        "deletion_positive": 27,
+        "deletion_valid": 27
+      }
+    },
+    "along": {
+      "auc": {
+        "groups": 27,
+        "delta": -0.003621734213819394,
+        "draws": 2000,
+        "descriptive_only": false,
+        "delta95": [
+          -0.005679518132996273,
+          -0.0018622734638307778
+        ],
+        "deletion_range": [
+          -0.003977385985142745,
+          -0.0029616903639373415
+        ],
+        "deletion_positive": 0,
+        "deletion_valid": 27
+      },
+      "recall": {
+        "groups": 27,
+        "delta": -0.012260960894558637,
+        "draws": 2000,
+        "descriptive_only": false,
+        "delta95": [
+          -0.04419014055670294,
+          0.031393452699741885
+        ],
+        "deletion_range": [
+          -0.02603814158383555,
+          -0.002292648547909115
+        ],
+        "deletion_positive": 0,
+        "deletion_valid": 27
+      }
+    }
+  }
+}

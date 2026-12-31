@@ -1,0 +1,136 @@
+{
+  "tag": "ir",
+  "chosen": "preserve",
+  "spans": {
+    "original": {
+      "gaps": 0,
+      "visible_flanks": 0.0,
+      "bridged": 0.0,
+      "bridge_rate": null,
+      "given_flanks": null,
+      "mid_error": null,
+      "ink": 0,
+      "missing": 0.0,
+      "complete": 0.0,
+      "missing_rate": null,
+      "ink_mid_error": null,
+      "ties": 23807,
+      "take": 11799
+    },
+    "along": {
+      "gaps": 0,
+      "visible_flanks": 0.0,
+      "bridged": 0.0,
+      "bridge_rate": null,
+      "given_flanks": null,
+      "mid_error": null,
+      "ink": 0,
+      "missing": 0.0,
+      "complete": 0.0,
+      "missing_rate": null,
+      "ink_mid_error": null,
+      "ties": 36,
+      "take": 34
+    },
+    "continuity": {
+      "gaps": 0,
+      "visible_flanks": 0.0,
+      "bridged": 0.0,
+      "bridge_rate": null,
+      "given_flanks": null,
+      "mid_error": null,
+      "ink": 0,
+      "missing": 0.0,
+      "complete": 0.0,
+      "missing_rate": null,
+      "ink_mid_error": null,
+      "ties": 89,
+      "take": 16
+    },
+    "preserve": {
+      "gaps": 0,
+      "visible_flanks": 0.0,
+      "bridged": 0.0,
+      "bridge_rate": null,
+      "given_flanks": null,
+      "mid_error": null,
+      "ink": 0,
+      "missing": 0.0,
+      "complete": 0.0,
+      "missing_rate": null,
+      "ink_mid_error": null,
+      "ties": 1278,
+      "take": 1012
+    }
+  },
+  "versus": {
+    "original": {
+      "auc": {
+        "groups": 23,
+        "delta": 0.025368521088092955,
+        "draws": 2000,
+        "descriptive_only": false,
+        "delta95": [
+          0.015742059796782906,
+          0.03521475401731124
+        ],
+        "deletion_range": [
+          0.022240668408022635,
+          0.027071562240751912
+        ],
+        "deletion_positive": 23,
+        "deletion_valid": 23
+      },
+      "recall": {
+        "groups": 23,
+        "delta": 0.0022539732097381915,
+        "draws": 2000,
+        "descriptive_only": false,
+        "delta95": [
+          -0.0035350549952279904,
+          0.012343846718373875
+        ],
+        "deletion_range": [
+          0.0007888359624948771,
+          0.005426623702330102
+        ],
+        "deletion_positive": 23,
+        "deletion_valid": 23
+      }
+    },
+    "along": {
+      "auc": {
+        "groups": 23,
+        "delta": -0.016371525155426947,
+        "draws": 2000,
+        "descriptive_only": false,
+        "delta95": [
+          -0.021976616888766683,
+          -0.009273016399849914
+        ],
+        "deletion_range": [
+          -0.01848900276418397,
+          -0.015262965157466502
+        ],
+        "deletion_positive": 0,
+        "deletion_valid": 23
+      },
+      "recall": {
+        "groups": 23,
+        "delta": -0.04196698265367363,
+        "draws": 2000,
+        "descriptive_only": false,
+        "delta95": [
+          -0.10506283247110247,
+          0.04771010539715176
+        ],
+        "deletion_range": [
+          -0.054850736780959114,
+          0.01842635066251075
+        ],
+        "deletion_positive": 1,
+        "deletion_valid": 23
+      }
+    }
+  }
+}

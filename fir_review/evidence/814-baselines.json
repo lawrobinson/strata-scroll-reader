@@ -1,0 +1,32 @@
+{
+  "diffuse": {
+    "gaps": 20,
+    "visible_flanks": 0.0,
+    "bridged": 0.0,
+    "bridge_rate": 0.0,
+    "given_flanks": null,
+    "mid_error": 0.0,
+    "ink": 10,
+    "missing": 10.0,
+    "complete": 0.0,
+    "missing_rate": 1.0,
+    "ink_mid_error": 1.0,
+    "ties": 14,
+    "take": 7
+  },
+  "sensitive": {
+    "gaps": 20,
+    "visible_flanks": 0.0,
+    "bridged": 0.0,
+    "bridge_rate": 0.0,
+    "given_flanks": null,
+    "mid_error": 0.0,
+    "ink": 10,
+    "missing": 10.0,
+    "complete": 0.0,
+    "missing_rate": 1.0,
+    "ink_mid_error": 1.0,
+    "ties": 1,
+    "take": 1
+  }
+}

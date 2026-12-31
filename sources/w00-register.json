@@ -1,0 +1,37 @@
+{
+  "tag": "w00",
+  "source": {
+    "key": "PHerc0841/segments/20260220213127-w00/ink-detection/PHerc0841-20260220213127-2.403um-0.22m-77keV-volume-20260319124803-20260417190342-new_canon_autoresearch_recipe-tile256-stride128.tif",
+    "bytes": 23560428,
+    "sha256": "c980b60dc457037d0cfe8c654619c23f3fd673e2847d64aed09cbdb3e26f7bde"
+  },
+  "fine": {
+    "rows": 823,
+    "cols": 928,
+    "scale_y": 0.05000000074505806,
+    "scale_x": 0.05000000074505806,
+    "render": 1.0
+  },
+  "coarse": {
+    "rows": 211,
+    "cols": 238,
+    "scale_y": 0.05,
+    "scale_x": 0.05,
+    "render": 1.0
+  },
+  "grids": [
+    {
+      "n": 4220,
+      "reference_max": 3.637978807091713e-12,
+      "shift_coarse": 7.436208880686453
+    },
+    {
+      "n": 4760,
+      "reference_max": 7.275957614183426e-12,
+      "shift_coarse": 7.435344716790897
+    }
+  ],
+  "sha256": "b122c43ee26e81f7c8e35e7789bb79f8791b7b706dde1afe0945c72cf1f123e0",
+  "size": 14998136,
+  "patches": 135
+}

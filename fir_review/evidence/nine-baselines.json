@@ -1,0 +1,32 @@
+{
+  "diffuse": {
+    "gaps": 28,
+    "visible_flanks": 14.0,
+    "bridged": 13.0,
+    "bridge_rate": 0.4642857142857143,
+    "given_flanks": 0.9285714285714286,
+    "mid_error": 0.5,
+    "ink": 29,
+    "missing": 21.0,
+    "complete": 7.0,
+    "missing_rate": 0.7241379310344828,
+    "ink_mid_error": 0.7241379310344828,
+    "ties": 2,
+    "take": 1
+  },
+  "sensitive": {
+    "gaps": 28,
+    "visible_flanks": 16.0,
+    "bridged": 16.0,
+    "bridge_rate": 0.5714285714285714,
+    "given_flanks": 1.0,
+    "mid_error": 0.5714285714285714,
+    "ink": 29,
+    "missing": 22.0,
+    "complete": 6.0,
+    "missing_rate": 0.7586206896551724,
+    "ink_mid_error": 0.7586206896551724,
+    "ties": 3,
+    "take": 2
+  }
+}

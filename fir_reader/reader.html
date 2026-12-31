@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Strata · FIR Scroll Reader</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101518;color:#f1eddf;font:14px/1.45 system-ui,sans-serif;--gold:#f4c785;--mint:#8bdbca;--rule:#354047}
+header,main,footer{max-width:1460px;margin:auto;padding:16px clamp(12px,3vw,50px)}
+header,.row,.tabs,footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header{border-bottom:1px solid var(--rule)}header strong{font:30px Georgia,serif}header svg{width:40px;height:42px;stroke:var(--gold);fill:none;stroke-width:2}
+.sub,small,footer{color:#aebbc0}.over{font:11px/1.6 ui-monospace,monospace;letter-spacing:.13em;color:var(--gold);text-transform:uppercase}
+.push{margin-left:auto}button,select,.chip{background:#1c252a;color:inherit;border:1px solid #425158;border-radius:6px;padding:9px 13px;font:inherit;cursor:pointer}
+button:hover,select:hover,.chip:hover{border-color:var(--mint)}:focus-visible{outline:2px solid var(--gold)}
+button[aria-pressed=true]{color:#172326;background:var(--mint);border-color:var(--mint);font-weight:600}
+.tabs{gap:5px}.tabs button{padding:7px 11px}.chip{padding:7px 10px}
+h1{font:clamp(23px,2.3vw,38px) Georgia,serif;margin:4px 0}p{margin:6px 0 12px}input{accent-color:var(--mint);vertical-align:middle}input[type=range]{width:120px;max-width:100%}
+section{margin-top:14px}.stage{background:#080b0e;border:1px solid var(--rule);border-radius:9px;overflow:hidden}
+.top,.tools{padding:11px;background:#171e22;gap:12px}.top{border-bottom:1px solid var(--rule)}.tools{border-top:1px solid var(--rule)}
+#image{width:100%;height:clamp(320px,52vh,735px);touch-action:none;display:block;cursor:grab}#image:active{cursor:grabbing}
+#readout{font:12px ui-monospace,monospace;color:var(--mint)}.value{color:var(--mint);font-variant-numeric:tabular-nums}
+article{flex:1;min-width:235px}.cards{align-items:stretch;gap:24px}.cards article{border-top:1px solid var(--rule);padding-top:12px}
+#result{font:25px Georgia,serif}footer{font-size:12px;border-top:1px solid var(--rule)}[hidden]{display:none!important}
+@media(max-width:720px){header .sub{display:none}.push{margin-left:0}button,select{max-width:100%;padding:7px}header strong{font-size:23px}.tools,.top{gap:7px}#image{height:44vh}.row{gap:7px}}
+</style></head>
+<body>
+<header><svg viewBox="0 0 42 46" aria-hidden="true"><path d="M4 13Q18 1 36 10M4 20Q18 8 36 17M4 27Q18 15 36 24M4 34Q18 22 36 31M4 41Q18 29 36 38"/></svg>
+<strong>Strata</strong><span class="sub">/ &nbsp; First Integral Research</span>
+<span class="push over">Surface reader &nbsp; · &nbsp; 01</span>
+<button id="save">Export PNG ↓</button><button id="note">Save observation ↓</button></header>
+<main>
+<div class="row"><div><div class="over" id="counter"></div><h1 id="title"></h1></div>
+<div class="row push"><button aria-label="Previous field" id="back">‹</button><select id="field" aria-label="Choose a surface"></select><button aria-label="Next field" id="next">›</button></div></div>
+<section class="stage">
+<div class="row top">
+<label>Left &nbsp;<select id="left"></select></label>
+<div class="tabs" id="layers" aria-label="Right layer"></div>
+<div class="tabs push"><button id="pair" aria-pressed="true">Side by side</button><button id="wipe" aria-pressed="false">Swipe</button></div>
+</div>
+<canvas id="image" tabindex="0" aria-label="Registered ink comparison. Drag to pan. Use plus or minus to zoom."></canvas>
+<div class="row tools">
+<div class="tabs"><button id="smaller" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="larger" aria-label="Zoom in">+</button></div>
+<span class="value" id="scale"></span><label id="cutbox" hidden>Split <input id="cut" type="range" value="50" min="1" max="99"></label>
+<label id="tracebox" class="chip"><input id="trace" type="checkbox"> Trace ink</label>
+<label id="changebox" hidden>Review <select id="changes" aria-label="Compare pixels within this field"><option value="0">All tones</option><option value="1">Top 1%</option><option value="5">Top 5%</option><option value="10">Top 10%</option><option value="20">Top 20%</option><option value="-1">Same cutoff</option></select></label>
+<label id="limitbox" hidden>Score ≥ <input type="number" id="limit" aria-label="Minimum score on both maps" min="0" max="65280" step="1" value="61440" style="width:6em"></label>
+<label id="zbox" hidden>CT <input id="z" type="range" value="3" min="0" max="6"><span class="value" id="zt"></span></label>
+<span class="push" id="readout">Move over an image to inspect scores</span>
+</div></section>
+<p class="sub" id="legend"></p>
+<p class="sub" id="difference" hidden></p>
+<section class="row cards">
+<article id="metric"><div class="over" id="measure"></div><p id="result"></p><div class="sub" id="context"></div></article>
+<article><div class="over">What you see</div><p id="about"></p><span class="sub" id="region"></span></article>
+<article><div class="over">Field notes</div><p>Click a point to mark it. Drag to pan both maps. Scroll to zoom. Use ← → to move between fields.</p>
+<input id="comment" type="text" placeholder="Observation for this point" style="width:100%;padding:8px;background:#171e22;border:1px solid #455359;color:white" aria-label="Observation"></article>
+</section></main>
+<footer>Bright values mean stronger ink evidence in prediction layers. Diagnostic layers use a separate scale. No text has been generated.<span class="push">Offline · 1.4</span></footer>
+<script>const fields=/*DATA*/;
+/*APP*/</script></body></html>
