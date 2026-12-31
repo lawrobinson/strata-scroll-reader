@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Strata · Ink inspection</title>
+<style>
+:root{color-scheme:dark;--bg:#121613;--surface:#1c211e;--line:#39423b;--text:#f7f2e7;--dim:#b8c1b9;--mint:#8ce4c2;--gold:#f5bf74}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif}
+header,main,footer{max-width:1240px;margin:auto;padding:0 clamp(14px,4vw,56px)}
+header,.row,.actions,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding-top:22px;padding-bottom:18px}
+header strong{font:32px Georgia,serif}
+header svg{color:var(--gold);width:34px}
+.push{margin-left:auto}
+small,.muted,footer{color:var(--dim);font-size:13px}
+button,select,.control,input[type=number]{font:inherit;font-size:14px;font-weight:550;background:var(--surface);border-radius:8px;padding:10px 14px;border:1px solid var(--line);color:inherit;min-height:42px}
+button,select,.control,input[type=range]{cursor:pointer}
+button:hover,.control:hover,select:hover{border-color:var(--mint)}
+button:disabled{opacity:.55;cursor:default}
+button[aria-pressed=true]{color:var(--mint);background:#23382f;border-color:#659781}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.primary{background:var(--mint);color:#0f211a;border-color:transparent;font-weight:650}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+h1{font:normal clamp(26px,3vw,36px)/1.15 Georgia,serif;margin:0}
+.intro{margin:6px 0 0;color:var(--dim)}
+section{margin-top:22px}
+.badge{display:inline-block;color:var(--gold);letter-spacing:.1em;font:600 11px ui-monospace,monospace;text-transform:uppercase;border:1px solid #675237;border-radius:30px;padding:5px 10px}
+#name{overflow-wrap:anywhere;font-size:14px}
+.toolbar{justify-content:space-between;margin:14px 0}
+.actions{gap:6px}
+.board{background:#090c0a;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#images{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+figure{margin:0;width:100%;min-width:0;position:relative;background:#080a09}
+figcaption{display:flex;gap:10px;align-items:center;padding:10px 15px;font-size:14px;font-weight:650;background:var(--surface);min-height:44px}
+figcaption span{margin-left:auto}
+canvas{display:block;touch-action:none;width:100%;height:clamp(230px,44vh,540px);cursor:crosshair;image-rendering:pixelated}
+#readout{min-height:44px;padding:12px 15px;background:var(--surface);font:13px/1.5 ui-monospace,monospace;color:#cee2d7}
+#guide{font-size:14px;min-height:26px;margin:12px 0}
+.gold{color:var(--gold)}.teal{color:var(--mint)}
+details{border-top:1px solid var(--line);padding:16px 0;margin-top:16px}
+summary{cursor:pointer;font-weight:600}
+details p{max-width:92ch;color:var(--dim);font-size:14px}
+footer{padding-top:14px;padding-bottom:32px;justify-content:space-between}
+#alert{background:#42271d;color:#ffddbb;padding:12px;border-radius:8px}
+#coords input{width:90px;padding:7px}
+input[type=range]{accent-color:var(--mint);width:120px}
+body.drop .board{outline:3px dashed var(--mint);outline-offset:3px}
+[hidden]{display:none!important}
+@media(max-width:690px){
+header .muted,#status{display:none}section{margin-top:12px}.intro{font-size:13px}h1{font-size:23px}header{gap:6px;padding-top:14px}header strong{font-size:26px}
+header button{font-size:13px;padding:8px}header svg{width:24px}
+#images{grid-template-columns:1fr}canvas{height:clamp(126px,22vh,250px)}
+figcaption{min-height:32px;padding:4px 10px}.toolbar{margin:10px 0}.toolbar{gap:8px}button,select{padding:8px 10px}
+#readout{font-size:12px}.push.tools{margin:0}
+}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 11 18 4l16 7-16 7zM2 18l16 7 16-7M2 25l16 7 16-7"/></svg>
+<strong>Strata</strong><span class="muted">Ink inspection</span>
+<button id="demo" class="push">Try demo</button><button id="open" class="primary">Open map</button>
+<input type="file" id="file" accept=".png,.npy" hidden>
+</header>
+<main>
+<hr>
+<section>
+<h1>Check a faint stroke</h1>
+<p class="intro">Open a greyscale PNG or NumPy prediction, or explore the example below. Files stay on your device.</p>
+<p id="alert" role="alert" hidden></p>
+</section>
+<section>
+<div class="row"><span class="badge" id="badge">Synthetic demo</span><span id="name"></span><small class="push" id="status" role="status"></small></div>
+<div id="coords" class="row" hidden>
+<label>Row <input type="number" min="0" id="y"></label>
+<label>Column <input type="number" min="0" id="x"></label>
+<button id="go">Show region</button><small>Top-left corner, starting at 0</small>
+</div>
+<div class="row toolbar">
+<div class="actions" role="group" aria-label="Comparison">
+<button id="tones" aria-pressed="true">Compare</button>
+<button id="changes" aria-pressed="false">Show changes</button>
+<label id="budgetRow" hidden><select aria-label="Review area" id="budget"><option value="20">Top 20%</option><option value="10">Top 10%</option><option value="5">Top 5%</option><option value="1">Top 1%</option></select></label>
+</div>
+<div class="actions push tools">
+<label class="control"><input id="stretch" type="checkbox"> Boost contrast</label>
+<button id="minus" aria-label="Zoom out">−</button><button id="fit" title="Reset zoom and clear the pin">Fit</button><button id="plus" aria-label="Zoom in">+</button>
+</div>
+</div>
+<div class="board">
+<div id="images">
+<figure><figcaption>Input map <span class="muted">Original</span></figcaption><canvas id="a" tabindex="0" aria-label="Input score map. Arrow keys move a point."></canvas></figure>
+<figure><figcaption id="right">Bounded <span class="teal">Up to ±4 levels</span></figcaption><canvas id="b" tabindex="0" aria-label="Filtered score map. Arrow keys move a point."></canvas></figure>
+</div>
+<div id="readout" role="status">Select a point in either image to compare scores.</div>
+</div>
+<div id="guide">Click to pin a point. Zoom in and drag either image to move both. Choose <b>Show changes</b> to find pixels that switch rank.</div>
+<div class="row"><small id="summary"></small><button id="download" class="push">Save comparison</button></div>
+</section>
+<details>
+<summary>What am I seeing?</summary>
+<p>Higher prediction scores mean stronger evidence for ink. Bounded mixes local diffusion with directional support, then limits changes to four brightness levels. A faint stroke can become easier to see, but narrow gaps can disappear. Always inspect the original. No text is generated.</p>
+<p>Show changes keeps the same review area on each side. The right panel marks where selection weight rose or fell. Equal scores share the remaining area. The calculation uses this window only, including unlabelled pixels. Research results use full labelled regions and may differ.</p>
+<p>Use a greyscale, opaque 8-bit PNG or a two-dimensional, C-order uint8 .npy file, up to 4 million pixels. The reader uses a window of up to 512 × 512 pixels with extra context around it. Images have the expected stroke scale at roughly 9 µm per pixel. Use the Python reader for TIFF, Zarr, larger images or scale conversion. Demo strokes are simulated and carry no historical meaning.</p>
+</details>
+</main>
+<footer><span>Offline · no upload or telemetry</span><span>Scores express relative ink strength.</span></footer>
+<script id="kernel">
+"use strict";
+// Same order of operations and float32 rounding as fir_reader for a byte input.
+function boundedMap(src,W,H,x0,y0,w,h) {
+  const f=Math.fround, pw=w+128, ph=h+128, stride=pw+1;
+  const sat=new Float64Array((ph+1)*stride);
+  for(let r=0;r<ph;r++){
+    const sy=y0+r-64;
+    let row=0;
+    for(let c=0;c<pw;c++){
+      const sx=x0+c-64;
+      if(sx>=0&&sx<W&&sy>=0&&sy<H)row+=src[sy*W+sx];
+      const off=(r+1)*stride+c+1;
+      sat[off]=sat[off-stride]+row;
+    }
+  }
+  function mean(i,k){
+    const l=i-k*stride-k,d=2*k+1,b=l+d*stride;
+    return f((sat[b+d]-sat[b]-sat[l+d]+sat[l])/(d*d))
+  }
+  const axes=(pairs)=>pairs.map(([y,x])=>y*stride+x);
+  const d26=axes([[0,26],[10,24],[18,18],[24,10],[26,0],[24,-10],[18,-18],[10,-24]]);
+  const d32=axes([[0,32],[12,30],[23,23],[30,12],[32,0],[30,-12],[23,-23],[12,-30]]);
+  const d48=axes([[0,48],[18,44],[34,34],[44,18],[48,0],[44,-18],[34,-34],[18,-44]]);
+  function strongest(i,axis,r){
+    let best=0;
+    for(const offset of axis)best=Math.max(best,f(mean(i+offset,r)+mean(i-offset,r))*.5);
+    return best
+  }
+  const input=new Uint16Array(w*h),bounded=new Uint16Array(w*h);
+  const encode=v=>Math.floor(Math.max(0,Math.min(255,v))*256);
+  for(let r=0;r<h;r++)for(let c=0;c<w;c++){
+    const i=(r+64)*stride+c+64,index=r*w+c,raw=src[(y0+r)*W+x0+c],mid=mean(i,6);
+    let num=0,den=0;
+    for(const off of d26)for(let sign=1;sign>=-1;sign-=2){
+      const s=mean(i+sign*off,6),delta=f(s-mid)/32;
+      const weight=f(1/f(1+f(delta*delta)));
+      num=f(num+f(weight*s));den=f(den+weight);
+    }
+    const local=f(f(mid+num)/f(1+den));
+    const diff=encode(f(f(f(.6)*raw)+f(f(.4)*local)))/256;
+    const core=.5*f(raw+mean(i,8));
+    const line=f(.5*core+.25*f(strongest(i,d32,8)+strongest(i,d48,12)));
+    const along=encode(.5*f(diff+line));
+    input[index]=raw*256;
+    bounded[index]=Math.min(input[index]+1024,Math.max(input[index]-1024,along));
+  }
+  return {input,bounded}
+}
+function quota(scores,pct){
+  const bins=new Uint32Array(65281);
+  for(const v of scores)bins[v]++;
+  let left=Math.floor(scores.length*pct/100);
+  for(let c=65280;c>=0;c--){
+    if(bins[c]>left)return {cut:c,share:left/bins[c]};
+    left-=bins[c]
+  }
+  throw Error("Invalid review area")
+}
+function selection(v,q){return v===q.cut?q.share:Number(v>q.cut)}
+function parseArray(buffer){
+  const b=new Uint8Array(buffer),v=new DataView(buffer);
+  if(b.length<12||b[0]!==147||String.fromCharCode(...b.slice(1,6))!=="NUMPY"||![1,2,3].includes(b[6]))throw Error("Choose a valid .npy file.");
+  const offset=b[6]===1?10:12,n=offset===10?v.getUint16(8,true):v.getUint32(8,true);
+  if(n>32768||n+offset>b.length)throw Error("Invalid NumPy header.");
+  const header=new TextDecoder().decode(b.subarray(offset,offset+n));
+  const m=header.match(/['"]shape['"]\s*:\s*\(\s*(\d+)\s*,\s*(\d+)\s*,?\s*\)/);
+  if(!m||! /['"]descr['"]\s*:\s*['"][|<>=]?u1['"]/.test(header)||! /['"]fortran_order['"]\s*:\s*False/.test(header))throw Error("Use a 2D, C-order uint8 NumPy map.");
+  const h=Number(m[1]),w=Number(m[2]);
+  if(!Number.isSafeInteger(h*w)||h*w<1||h*w>4000000||b.length!==offset+n+w*h)throw Error("Choose a complete map of up to 4 million pixels.");
+  return {src:b.slice(offset+n),w,h}
+}
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const views=[$("a"),$("b")],buffers=views.map(()=>document.createElement("canvas"));
+let current,record,selected=false,zoom=1,cx,cy,pin,drag=null,ticket=0;
+function synthetic(){
+  const w=448,h=312,src=new Uint8Array(w*h);
+  let seed=2573;
+  function noise(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+  const fibres=Array.from({length:h},()=>noise()*18);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const u=x%88-43,v=y%104-53,line=y/104|0,column=x/88|0;
+    const bent=u+.1*v+2*Math.sin(y/17);
+    const d=Math.abs(Math.hypot(bent,.73*v)-23);
+    const ring=Math.exp(-d*d/30)*(bent<16);
+    const bar=Math.exp(-((bent-20)**2)/13)*(Math.abs(v)<34);
+    const mark=(column+2*line)%3===0?bar+ring*.44:ring+.35*bar;
+    const gain=55+30*Math.sin(x*.08+y*.022)+75*(column%2);
+    const grain=22+fibres[y]+6*Math.sin(y*.4+Math.sin(x/92))+5*Math.sin(x*.6)+noise()*24;
+    src[y*w+x]=Math.min(255,Math.max(0,Math.round(grain+gain*mark)));
+  }
+  return {src,w,h,name:"Simulated strokes",demo:true}
+}
+async function decode(file){
+  if(!file||file.size>16*1024*1024)throw Error("Choose a PNG or .npy smaller than 16 MB.");
+  const buf=await file.arrayBuffer();
+  if(/\.npy$/i.test(file.name))return {...parseArray(buf),name:file.name};
+  const v=new DataView(buf);
+  if(!/\.png$/i.test(file.name)||v.byteLength<33||v.getUint32(0)!==0x89504e47||v.getUint32(4)!==0x0d0a1a0a||v.getUint32(12)!==0x49484452||v.getUint8(24)!==8)throw Error("Choose an 8-bit greyscale PNG or a uint8 .npy map.");
+  const w=v.getUint32(16),h=v.getUint32(20);
+  if(!h||!w||w*h>4000000||Math.max(w,h)>8192)throw Error("Use a smaller image or the tiled Python reader.");
+  const pic=await createImageBitmap(new Blob([buf],{type:"image/png"}),{colorSpaceConversion:"none",imageOrientation:"none"});
+  if(pic.width!==w||pic.height!==h){pic.close();throw Error("Unexpected image orientation.")}
+  const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+  const c=canvas.getContext("2d");c.drawImage(pic,0,0);pic.close();
+  const data=c.getImageData(0,0,w,h).data,src=new Uint8Array(w*h);
+  for(let i=0;i<src.length;i++){
+    const j=4*i;
+    if(data[j]!==data[j+1]||data[j]!==data[j+2]||data[j+3]!==255)throw Error("Use an opaque greyscale prediction without coloured labels.");
+    src[i]=data[j]
+  }
+  return {src,w,h,name:file.name}
+}
+function err(message){
+  $("alert").textContent=message||"";$("alert").hidden=!message;
+}
+function analyse(input,x=0,y=0){
+  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=input.w||y>=input.h)throw Error("Enter a row and column inside this map.");
+  const w=Math.min(512,input.w-x),h=Math.min(512,input.h-y);
+  const maps=boundedMap(input.src,input.w,input.h,x,y,w,h);
+  current=input;record={x,y,w,h,...maps};
+  $("name").textContent=input.name+" · "+input.w+" × "+input.h;
+  $("badge").textContent=input.demo?"Synthetic demo":"Local map";
+  $("coords").hidden=input.w<=512&&input.h<=512;
+  for(const k of ["x","y"]){$(k).max=(k==="x"?input.w:input.h)-1;$(k).value=record[k]}
+  $("status").textContent=w+" × "+h+" window";
+  err("");fit();paint();
+}
+async function load(file){
+  const id=++ticket;
+  $("status").textContent="Reading…";
+  try{const data=await decode(file);if(id===ticket)analyse(data)}
+  catch(e){if(id===ticket){err(e.message);$("status").textContent="Previous view retained"}}
+}
+function fit(){
+  zoom=1;cx=record.w/2;cy=record.h/2;pin=null;
+  $("readout").textContent="Select a point in either image to compare scores.";
+  draw()
+}
+function paint(){
+  const {input,bounded,w,h}=record;
+  const pct=Number($("budget").value),q0=quota(input,pct),q1=quota(bounded,pct);
+  let low=0,high=65280;
+  if($("stretch").checked){
+    const hist=new Uint32Array(256);
+    for(const v of input)hist[v>>8]++;
+    let a=0,b=255,lo=0,hi=0;
+    while(a<255&&lo+hist[a]<=input.length*.01)lo+=hist[a++];
+    while(b>0&&hi+hist[b]<=input.length*.01)hi+=hist[b--];
+    if(b-a>=8){low=a*256;high=b*256}
+  }
+  let moved=0,common=0;
+  buffers.forEach((layer,j)=>{
+    layer.width=w;layer.height=h;
+    const ctx=layer.getContext("2d"),image=ctx.createImageData(w,h),data=image.data;
+    for(let i=0;i<input.length;i++){
+      const v=(j?bounded:input)[i],a=selection(input[i],q0),b=selection(bounded[i],q1);
+      const gray=Math.round(255*(v-low)/(high-low));
+      let rgb=[gray,gray,gray];
+      if(selected){
+        const floor=12+Math.max(0,Math.min(255,gray))*.22;
+        const both=j?Math.min(a,b):a,delta=j?b-a:0;
+        const colour=delta>0?[89,231,183]:[255,170,70];
+        rgb=colour.map(k=>floor*(1-both-Math.abs(delta))+both*225+Math.abs(delta)*k);
+        if(j){moved+=Math.max(0,delta);common+=both}
+      }
+      data[4*i]=rgb[0];data[4*i+1]=rgb[1];data[4*i+2]=rgb[2];data[4*i+3]=255
+    }
+    ctx.putImageData(image,0,0);
+  });
+  $("budgetRow").hidden=!selected;
+  $("tones").setAttribute("aria-pressed",String(!selected));$("changes").setAttribute("aria-pressed",String(selected));
+  $("right").innerHTML=selected?'Changes <span class="muted">Same area</span>':'Bounded <span class="teal">Up to ±4 levels</span>';
+  $("guide").innerHTML=selected?'<b class="teal">Teal enters</b> · <b class="gold">Amber leaves</b> · White stays selected. Ties share the remaining area.':'Click to pin a point. Zoom and drag to move both images. Choose <b>Show changes</b> to find pixels that switch rank.';
+  $("summary").textContent=selected?moved.toFixed(1)+" pixel equivalents exchanged · "+common.toFixed(1)+" retained":($("stretch").checked?"Shared input contrast, "+Math.round(low/256)+"–"+Math.round(high/256):"Same brightness range on both sides");
+  draw()
+}
+function geom(canvas){
+  const {w,h}=record;
+  const scale=Math.min(canvas.width/w,canvas.height/h)*zoom;
+  return {s:scale,l:canvas.width/2-cx*scale,t:canvas.height/2-cy*scale}
+}
+function draw(){
+  if(!record)return;
+  $("minus").disabled=zoom<=1;$("plus").disabled=zoom>=16;$("fit").textContent=zoom===1?"Fit":zoom+"× · Fit";
+  views.forEach((canvas,j)=>{
+    const d=Math.min(2,window.devicePixelRatio||1);
+    canvas.width=Math.max(1,Math.round(canvas.clientWidth*d));
+    canvas.height=Math.max(1,Math.round(canvas.clientHeight*d));
+    const g=geom(canvas),c=canvas.getContext("2d");c.imageSmoothingEnabled=false;
+    c.fillStyle="#080a09";c.fillRect(0,0,canvas.width,canvas.height);
+    if(buffers[j].width===record.w&&buffers[j].height===record.h)c.drawImage(buffers[j],g.l,g.t,g.s*record.w,g.s*record.h);
+    if(pin){
+      const x=g.l+(pin.x+.5)*g.s,y=g.t+(pin.y+.5)*g.s;
+      for(const [color,width] of [["#141711",4],["#fbca87",2]]){
+        c.strokeStyle=color;c.lineWidth=width*d;c.beginPath();c.arc(x,y,10*d,0,2*Math.PI);c.stroke()
+      }
+    }
+  });
+  if(pin){
+    const i=pin.y*record.w+pin.x,a=record.input[i]/256,b=record.bounded[i]/256;
+    $("readout").textContent="Row "+(pin.y+record.y)+" · Column "+(pin.x+record.x)+"   Input "+a+"   Bounded "+b.toFixed(3)+"   Change "+(b>a?"+":"")+(b-a).toFixed(3);
+  }
+}
+function clamp(){
+  const k=1/(2*zoom);
+  cx=Math.max(record.w*k,Math.min(cx,record.w*(1-k)));
+  cy=Math.max(record.h*k,Math.min(cy,record.h*(1-k)));
+}
+function scale(factor){
+  zoom=Math.min(16,Math.max(1,zoom*factor));
+  if(pin){cx=pin.x+.5;cy=pin.y+.5}clamp();draw()
+}
+for(const c of views){
+  function coords(e){
+    const rect=c.getBoundingClientRect();
+    return [(e.clientX-rect.left)*c.width/rect.width,(e.clientY-rect.top)*c.height/rect.height]
+  }
+  c.onpointerdown=e=>{const [x,y]=coords(e);drag={x,y,cx,cy};c.setPointerCapture(e.pointerId)};
+  c.onpointermove=e=>{if(!drag)return;const [x,y]=coords(e),g=geom(c);
+    cx=drag.cx-(x-drag.x)/g.s;cy=drag.cy-(y-drag.y)/g.s;clamp();draw()};
+  c.onpointerup=e=>{
+    if(!drag)return;
+    const [x,y]=coords(e),g=geom(c);
+    if(Math.hypot(x-drag.x,y-drag.y)<5){
+      const u=Math.floor((x-g.l)/g.s),v=Math.floor((y-g.t)/g.s);
+      if(u>=0&&v>=0&&u<record.w&&v<record.h){pin={x:u,y:v};draw()}
+    }
+    drag=null
+  };
+  c.onpointercancel=()=>drag=null;
+  c.onkeydown=e=>{
+    if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
+    e.preventDefault();
+    if(!pin)pin={x:Math.floor(cx),y:Math.floor(cy)};
+    pin.x=Math.max(0,Math.min(record.w-1,pin.x+Number(e.key==="ArrowRight")-Number(e.key==="ArrowLeft")));
+    pin.y=Math.max(0,Math.min(record.h-1,pin.y+Number(e.key==="ArrowDown")-Number(e.key==="ArrowUp")));
+    if(zoom>1){cx=pin.x+.5;cy=pin.y+.5;clamp()}draw()
+  }
+}
+$("demo").onclick=()=>{ticket++;selected=false;$("stretch").checked=false;analyse(synthetic())};
+$("open").onclick=()=>$("file").click();
+$("file").onchange=()=>{const f=$("file").files[0];if(f)load(f);$("file").value=""};
+$("go").onclick=()=>{try{analyse(current,$("x").valueAsNumber,$("y").valueAsNumber)}catch(e){err(e.message)}};
+$("tones").onclick=()=>{selected=false;paint()};$("changes").onclick=()=>{selected=true;paint()};
+$("budget").onchange=$("stretch").onchange=paint;
+$("plus").onclick=()=>scale(2);$("minus").onclick=()=>scale(.5);$("fit").onclick=fit;
+$("download").onclick=()=>{
+  const out=document.createElement("canvas"),a=views[0],b=views[1];
+  out.width=Math.max(a.width+b.width+16,680);out.height=Math.max(a.height,b.height)+110;
+  const ctx=out.getContext("2d");ctx.fillStyle="#151a17";ctx.fillRect(0,0,out.width,out.height);
+  ctx.font="bold 16px system-ui";ctx.fillStyle="#f7f2e7";ctx.fillText("Strata · "+$("badge").textContent+" · Input",8,24);
+  ctx.fillText(selected?"Changes within top "+$("budget").value+"%":"Bounded",out.width/2+6,24);
+  ctx.drawImage(a,0,36);ctx.drawImage(b,out.width/2+6,36);
+  ctx.font="14px system-ui";ctx.fillText((selected?"Teal enters · Amber leaves · White stays selected":"Shared brightness range") + ($("stretch").checked?" · Contrast boosted":"")+" · Zoom "+zoom+"×",8,out.height-40,out.width-16);
+  ctx.fillText($("readout").textContent,8,out.height-14,out.width-16);
+  out.toBlob(blob=>{if(!blob)return;const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download="strata-"+(current.demo?"synthetic-":"")+(selected?"changes":"comparison")+".png";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)},"image/png")
+};
+window.ondragover=e=>{e.preventDefault();document.body.classList.add("drop")};
+window.ondragleave=()=>document.body.classList.remove("drop");
+window.ondrop=e=>{e.preventDefault();document.body.classList.remove("drop");if(e.dataTransfer.files.length)load(e.dataTransfer.files[0])};
+window.onresize=draw;
+analyse(synthetic());
+</script>
+</body></html>

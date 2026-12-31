@@ -4,7 +4,15 @@ Compare an existing ink prediction with a conservative, direction-aware view of 
 
 **Private review copy** · Reader 1.4 with the Bounded comparison · [Seven-view results](fir_review/RESULTS.md) · [Source credits](sources/README.md)
 
-## Try the offline viewer
+## Open the reader
+
+Download the repository ZIP, extract it and open **[Strata.html](Strata.html)** in a browser. No setup or server is needed. Choose **Open map** for a greyscale PNG or a 2D uint8 NumPy prediction. Dragging a file onto the page also works. The built-in example is synthetic.
+
+Choose **Show changes** to check which faint marks enter and leave a fixed review area. Teal marks increases and amber marks decreases. Select a point for paired scores. The two images share zoom and brightness settings. **Save comparison** exports a labelled image. All processing happens on your device.
+
+For full-size tiled TIFFs, Zarr arrays and optional registration use the Python workflow below. The standalone page accepts compact maps up to 4 million pixels, processes a window of up to 512 pixels per side and assumes the input is already on the analysis grid. Run `python3 verify_viewer.py` with Node.js installed to check the browser implementation against Python.
+
+## Python workflow
 
 Use Python 3.11 or later and NumPy 2. Run these commands from the repository root. Choose new output directories each time.
 
