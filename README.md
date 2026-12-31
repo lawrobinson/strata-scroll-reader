@@ -8,9 +8,19 @@ Compare an existing ink prediction with a conservative, direction-aware view of 
 
 Download the repository ZIP, extract it and open **[Strata.html](Strata.html)** in a browser. No setup or server is needed. Choose **Open map** for a greyscale PNG or a 2D uint8 NumPy prediction. Dragging a file onto the page also works. The built-in example is synthetic.
 
-Choose **Show changes** to check which faint marks enter and leave a fixed review area. Teal marks increases and amber marks decreases. Select a point for paired scores. The two images share zoom and brightness settings. **Save comparison** exports a labelled image. All processing happens on your device.
+Choose **Show changes** to check which faint marks enter and leave a fixed review area. Teal marks increases and amber marks decreases. Select a point for paired scores or press **Next change** to zoom to a disagreement. This alternates entering and leaving examples where possible. The queue is computed without labels. The two images share zoom and brightness settings. **Save comparison** exports a labelled image. All processing happens on your device.
 
 For full-size tiled TIFFs, Zarr arrays and optional registration use the Python workflow below. The standalone page accepts compact maps up to 4 million pixels, processes a window of up to 512 pixels per side and assumes the input is already on the analysis grid. Run `python3 verify_viewer.py` with Node.js installed to check the browser implementation against Python.
+
+## Try a real scroll
+
+With Python 3.11+, NumPy 2 and system libtiff, choose a reference field below. The following command retrieves one public prediction from the Vesuvius Challenge, verifies its source and two output checksums, then builds a local comparison. PHerc. 814 is approximately 9 MB. Review the [data terms](https://scrollprize.org/data) before downloading. The temporary TIFF is discarded when the command exits.
+
+```sh
+python3 real_example.py 814 scroll-814.html --download
+```
+
+Open `scroll-814.html`, choose **Next change** and switch between **Compare** and **Show changes** at the same location. For an existing official file, use `--local path/to/814.tif` in place of `--download`. The six [recorded inputs](sources/examples.json) cover PHerc. 814 (`814`), 841 (`ag896`, `ag405`, `w00`), 500P2 (`500`) and 9B (`nine`). All fields are 512-pixel squares previously selected by greatest annotation coverage. The viewer uses all window pixels. Full-field research metrics use labelled sites only.
 
 ## Python workflow
 

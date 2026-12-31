@@ -26,6 +26,9 @@ assert.equal(data.input[0],src[y*w+x]*256);
 const q=quota(data.bounded,20);
 const mass=data.bounded.reduce((n,x)=>n+selection(x,q),0);
 assert.ok(Math.abs(mass-Math.floor(data.input.length*.2))<1e-5);
+assert.deepEqual(changeQueue([5,5,5,5],[5,5,5,5],2,50),[]);
+const swaps=changeQueue([8,1,5,3],[1,8,5,3],2,50);
+assert.deepEqual(swaps.map(s=>[s.x,s.y,s.sign]),[[1,0,1],[0,0,-1]]);
 assert.throws(()=>parseArray(new ArrayBuffer(9)));
 fs.writeFileSync(process.argv[2], Buffer.from(data.bounded.buffer));
 """

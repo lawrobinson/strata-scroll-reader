@@ -73,7 +73,7 @@ figcaption{min-height:32px;padding:4px 10px}.toolbar{margin:10px 0}.toolbar{gap:
 <p id="alert" role="alert" hidden></p>
 </section>
 <section>
-<div class="row"><span class="badge" id="badge">Synthetic demo</span><span id="name"></span><small class="push" id="status" role="status"></small></div>
+<div class="row"><span class="badge" id="badge">Synthetic demo</span><span id="name"></span><select id="real" aria-label="Scroll region" hidden></select><small class="push" id="status" role="status"></small></div>
 <div id="coords" class="row" hidden>
 <label>Row <input type="number" min="0" id="y"></label>
 <label>Column <input type="number" min="0" id="x"></label>
@@ -83,6 +83,7 @@ figcaption{min-height:32px;padding:4px 10px}.toolbar{margin:10px 0}.toolbar{gap:
 <div class="actions" role="group" aria-label="Comparison">
 <button id="tones" aria-pressed="true">Compare</button>
 <button id="changes" aria-pressed="false">Show changes</button>
+<button id="jump" hidden>Next change</button>
 <label id="budgetRow" hidden><select aria-label="Review area" id="budget"><option value="20">Top 20%</option><option value="10">Top 10%</option><option value="5">Top 5%</option><option value="1">Top 1%</option></select></label>
 </div>
 <div class="actions push tools">
@@ -92,7 +93,7 @@ figcaption{min-height:32px;padding:4px 10px}.toolbar{margin:10px 0}.toolbar{gap:
 </div>
 <div class="board">
 <div id="images">
-<figure><figcaption>Input map <span class="muted">Original</span></figcaption><canvas id="a" tabindex="0" aria-label="Input score map. Arrow keys move a point."></canvas></figure>
+<figure><figcaption id="leftTitle">Input map <span class="muted">Original</span></figcaption><canvas id="a" tabindex="0" aria-label="Input score map. Arrow keys move a point."></canvas></figure>
 <figure><figcaption id="right">Bounded <span class="teal">Up to ±4 levels</span></figcaption><canvas id="b" tabindex="0" aria-label="Filtered score map. Arrow keys move a point."></canvas></figure>
 </div>
 <div id="readout" role="status">Select a point in either image to compare scores.</div>
@@ -103,7 +104,7 @@ figcaption{min-height:32px;padding:4px 10px}.toolbar{margin:10px 0}.toolbar{gap:
 <details>
 <summary>What am I seeing?</summary>
 <p>Higher prediction scores mean stronger evidence for ink. Bounded mixes local diffusion with directional support, then limits changes to four brightness levels. A faint stroke can become easier to see, but narrow gaps can disappear. Always inspect the original. No text is generated.</p>
-<p>Show changes keeps the same review area on each side. The right panel marks where selection weight rose or fell. Equal scores share the remaining area. The calculation uses this window only, including unlabelled pixels. Research results use full labelled regions and may differ.</p>
+<p>Show changes keeps the same review area on each side. The right panel marks where selection weight rose or fell. Equal scores share the remaining area. Next change alternates entering and leaving pixels where available. It prioritises large score and selection changes, with one example per direction in each 32-pixel square. Examples indicate disagreement, not confirmed mistakes. The calculation uses this window only, including unlabelled pixels. Research results use full labelled regions and may differ.</p>
 <p>Use a greyscale, opaque 8-bit PNG or a two-dimensional, C-order uint8 .npy file, up to 4 million pixels. The reader uses a window of up to 512 × 512 pixels with extra context around it. Images have the expected stroke scale at roughly 9 µm per pixel. Use the Python reader for TIFF, Zarr, larger images or scale conversion. Demo strokes are simulated and carry no historical meaning.</p>
 </details>
 </main>
@@ -168,6 +169,21 @@ function quota(scores,pct){
   throw Error("Invalid review area")
 }
 function selection(v,q){return v===q.cut?q.share:Number(v>q.cut)}
+// Prioritise large score moves that also change selection. Show both directions.
+function changeQueue(a,b,w,pct){
+  const qa=quota(a,pct),qb=quota(b,pct),cells=[new Map(), new Map()];
+  for(let i=0;i<a.length;i++){
+    const diff=selection(b[i],qb)-selection(a[i],qa);
+    if(!diff)continue;
+    const x=i%w,y=Math.floor(i/w),cell=Math.floor(x/32)+Math.floor(y/32)*32;
+    const items=cells[Number(diff<0)],rank=Math.abs(diff)*Math.abs(b[i]-a[i]);
+    if(!items.has(cell)||rank>items.get(cell).rank)items.set(cell,{x,y,rank,sign:Math.sign(diff)})
+  }
+  const lists=cells.map(m=>[...m.values()].sort((a,b)=>b.rank-a.rank||a.y-b.y||a.x-b.x));
+  const all=[];
+  for(let i=0;i<Math.max(...lists.map(v=>v.length));i++)for(const v of lists)if(v[i])all.push(v[i]);
+  return all;
+}
 function parseArray(buffer){
   const b=new Uint8Array(buffer),v=new DataView(buffer);
   if(b.length<12||b[0]!==147||String.fromCharCode(...b.slice(1,6))!=="NUMPY"||![1,2,3].includes(b[6]))throw Error("Choose a valid .npy file.");
@@ -185,6 +201,8 @@ function parseArray(buffer){
 "use strict";
 const $=id=>document.getElementById(id);
 const views=[$("a"),$("b")],buffers=views.map(()=>document.createElement("canvas"));
+const presets=[];
+let queue=[],at=-1;
 let current,record,selected=false,zoom=1,cx,cy,pin,drag=null,ticket=0;
 function synthetic(){
   const w=448,h=312,src=new Uint8Array(w*h);
@@ -282,9 +300,14 @@ function paint(){
     ctx.putImageData(image,0,0);
   });
   $("budgetRow").hidden=!selected;
+  $("leftTitle").innerHTML=selected?'Input selection <span class="muted">Top '+pct+'%</span>':'Input map <span class="muted">Original</span>';
+  queue=selected?changeQueue(input,bounded,w,pct):[];at=-1;
+  $("jump").hidden=!selected;$("jump").disabled=!queue.length;
+  $("jump").textContent=queue.length?"Next change":"No changes";
   $("tones").setAttribute("aria-pressed",String(!selected));$("changes").setAttribute("aria-pressed",String(selected));
   $("right").innerHTML=selected?'Changes <span class="muted">Same area</span>':'Bounded <span class="teal">Up to ±4 levels</span>';
-  $("guide").innerHTML=selected?'<b class="teal">Teal enters</b> · <b class="gold">Amber leaves</b> · White stays selected. Ties share the remaining area.':'Click to pin a point. Zoom and drag to move both images. Choose <b>Show changes</b> to find pixels that switch rank.';
+  $("guide").innerHTML=selected?'<b class="teal">Teal enters</b> · <b class="gold">Amber leaves</b> · White stays selected. Use Next change to zoom to a disagreement.':'Click to pin a point. Zoom and drag to move both images. Choose <b>Show changes</b> to find pixels that switch rank.';
+  if(selected&&!queue.length)$("guide").textContent="Both maps select the same pixels at this review area. Try another percentage or compare the scores directly.";
   $("summary").textContent=selected?moved.toFixed(1)+" pixel equivalents exchanged · "+common.toFixed(1)+" retained":($("stretch").checked?"Shared input contrast, "+Math.round(low/256)+"–"+Math.round(high/256):"Same brightness range on both sides");
   draw()
 }
@@ -320,6 +343,12 @@ function clamp(){
   cx=Math.max(record.w*k,Math.min(cx,record.w*(1-k)));
   cy=Math.max(record.h*k,Math.min(cy,record.h*(1-k)));
 }
+$("jump").onclick=()=>{
+  if(!queue.length)return;
+  at=(at+1)%queue.length;
+  const {x,y,sign}=queue[at];pin={x,y};zoom=4;cx=x+.5;cy=y+.5;clamp();draw();
+  $("readout").textContent+=" · "+(sign>0?"Enters":"Leaves")+" · "+(at+1)+" of "+queue.length+" examples";
+};
 function scale(factor){
   zoom=Math.min(16,Math.max(1,zoom*factor));
   if(pin){cx=pin.x+.5;cy=pin.y+.5}clamp();draw()
@@ -362,7 +391,7 @@ $("download").onclick=()=>{
   const out=document.createElement("canvas"),a=views[0],b=views[1];
   out.width=Math.max(a.width+b.width+16,680);out.height=Math.max(a.height,b.height)+110;
   const ctx=out.getContext("2d");ctx.fillStyle="#151a17";ctx.fillRect(0,0,out.width,out.height);
-  ctx.font="bold 16px system-ui";ctx.fillStyle="#f7f2e7";ctx.fillText("Strata · "+$("badge").textContent+" · Input",8,24);
+  ctx.font="bold 16px system-ui";ctx.fillStyle="#f7f2e7";ctx.fillText("Strata · "+($("badge").textContent==="Scroll prediction"?current.name:$("badge").textContent)+" · Input",8,24);
   ctx.fillText(selected?"Changes within top "+$("budget").value+"%":"Bounded",out.width/2+6,24);
   ctx.drawImage(a,0,36);ctx.drawImage(b,out.width/2+6,36);
   ctx.font="14px system-ui";ctx.fillText((selected?"Teal enters · Amber leaves · White stays selected":"Shared brightness range") + ($("stretch").checked?" · Contrast boosted":"")+" · Zoom "+zoom+"×",8,out.height-40,out.width-16);
@@ -373,6 +402,29 @@ window.ondragover=e=>{e.preventDefault();document.body.classList.add("drop")};
 window.ondragleave=()=>document.body.classList.remove("drop");
 window.ondrop=e=>{e.preventDefault();document.body.classList.remove("drop");if(e.dataTransfer.files.length)load(e.dataTransfer.files[0])};
 window.onresize=draw;
-analyse(synthetic());
+function showExample(item){
+  ticket++;err("");
+  const array=encoded=>{
+    const b=Uint8Array.from(atob(encoded),x=>x.charCodeAt(0));
+    if(b.length!==524288)throw Error("Invalid comparison length");
+    const view=new DataView(b.buffer),v=new Uint16Array(512*512);
+    for(let i=0;i<v.length;i++)v[i]=view.getUint16(2*i,true);
+    return v;
+  };
+  const label=({"ag896":"841 · ag896","ag405":"841 · ag405","w00":"841 · w00","nine":"9B","500":"500P2","814":"814"})[item.tag];
+  current={name:"PHerc. "+label,demo:false};
+  $("badge").textContent="Scroll prediction";
+  $("name").textContent=current.name;$("status").textContent="512 × 512 · analysis window";
+  $("coords").hidden=true;
+  record={input:array(item.a),bounded:array(item.b),x:item.origin[1],y:item.origin[0],w:512,h:512};
+  selected=true;$("budget").value="20";$("stretch").checked=false;fit();paint()
+}
+if(presets.length){
+  $("real").hidden=false;
+  $("real").add(new Option("Choose a region",""));
+  for(const [i,item] of presets.entries())$("real").add(new Option(({nine:"9B","500":"500P2","814":"814"})[item.tag]||"841 · "+item.tag,i));
+  $("real").onchange=e=>{if(e.target.value!=="")showExample(presets[+e.target.value]);e.target.value=""};
+  showExample(presets[0])
+}else analyse(synthetic());
 </script>
 </body></html>
