@@ -2,7 +2,7 @@
 
 Compare an existing ink prediction with a conservative, direction-aware view of the same patch. Strata keeps the input visible so a reader can check whether a filter strengthens a faint mark or fills the gap between strokes. It works on flattened surface predictions. It does not decode raw CT volumes or generate transcriptions.
 
-**Private review copy** · Reader 1.4 with the Bounded comparison · [Seven-view results](fir_review/RESULTS.md) · [Source credits](sources/README.md)
+**Reader 1.4** · [Seven-view results](fir_review/RESULTS.md) · [Source credits](sources/README.md)
 
 ## Open the reader
 
@@ -21,6 +21,22 @@ python3 real_example.py 814 scroll-814.html --download
 ```
 
 Open `scroll-814.html`, choose **Next change** and switch between **Compare** and **Show changes** at the same location. For an existing official file, use `--local path/to/814.tif` in place of `--download`. The six [recorded inputs](sources/examples.json) cover PHerc. 814 (`814`), 841 (`ag896`, `ag405`, `w00`), 500P2 (`500`) and 9B (`nine`). All fields are 512-pixel squares previously selected by greatest annotation coverage. The viewer uses all window pixels. Full-field research metrics use labelled sites only.
+
+## Which view should I trust?
+
+Keep the original in view. A higher score can help locate faint ink while hiding the break between two strokes. In the browser, choose **Next change** and inspect the same point on both sides. Treat a line visible only after filtering as a question to investigate. The Python tools also offer a stronger filter called Along strokes.
+
+| View | Mean recall at 0.5% false positives | Recall using whole score levels | Complete short ink runs | Gaps filled / gaps with both flanks visible |
+|---|---:|---:|---:|---:|
+| Input | 33.32% | 32.43% | 80 | 238 / 239 |
+| Bounded | 35.65% | 35.19% | 79 | 246 / 249 |
+| Along strokes | 36.82% | 36.82% | 72 | 272 / 273 |
+
+These are development results on 9,879,963 labelled sites. Each of five manuscripts has the same weight in mean recall. We average the three related PHerc. 841 views first. The first column splits ties at the cutoff to meet the false-positive budget on labelled blanks. The second includes only entire score levels within budget.
+
+The two counts on the right use a **separate** test. Select the highest-scoring fifth of labelled sites in each view and pool the short runs. Of 297 ink runs, Bounded preserved seven more complete runs than Along strokes and one fewer than the input. Of 528 gaps, different numbers have both flanks selected under each method. Nearly every such gap was filled. None of these counts measures letters read.
+
+Run `python3 compare_results.py` to check the table and individual manuscript results from the included aggregate records. This needs only the Python standard library. See [the detailed comparison](fir_review/RESULTS.md) for uncertainty, selection and counterexamples.
 
 ## Python workflow
 
