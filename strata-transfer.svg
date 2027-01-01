@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="498" viewBox="0 0 1080 498">
+<rect width="1080" height="498" rx="14" fill="#131b19"/>
+<g font-family="Helvetica,Arial,sans-serif" fill="#f7f2e7">
+<text x="34" y="41" font-size="25">Ink recall at 0.5% false positives on labelled blanks</text>
+<text x="34" y="70" font-size="16" fill="#becac3">Seven known views · five manuscripts · longer bars indicate more labelled ink found</text>
+<g fill="#bdc8c5" font-size="15"><text x="34" y="112">PHerc.</text><text x="776" y="112" text-anchor="end">Input</text><text x="904" y="112" text-anchor="end">Filtered</text><text x="1045" y="112" text-anchor="end">Change (pp)</text></g>
+<path d="M222.0 125 V450" stroke="#35443d"/><text x="222.0" y="112" font-size="14" fill="#b9c6bf" text-anchor="middle">0%</text>
+<path d="M335.25 125 V450" stroke="#35443d"/><text x="335.25" y="112" font-size="14" fill="#b9c6bf" text-anchor="middle">15%</text>
+<path d="M448.5 125 V450" stroke="#35443d"/><text x="448.5" y="112" font-size="14" fill="#b9c6bf" text-anchor="middle">30%</text>
+<path d="M561.75 125 V450" stroke="#35443d"/><text x="561.75" y="112" font-size="14" fill="#b9c6bf" text-anchor="middle">45%</text>
+<path d="M675.0 125 V450" stroke="#35443d"/><text x="675.0" y="112" font-size="14" fill="#b9c6bf" text-anchor="middle">60%</text>
+<text x="34" y="151" font-size="18">841 · ag896</text><rect x="222" y="134" width="69.75504846953208" height="8" rx="2" fill="#9faea7"/><rect x="222" y="147" width="124.24871686972321" height="9" rx="2" fill="#92e5c4"/>
+<text x="776" y="151" font-size="18" fill="#c5cfc9" text-anchor="end">9.24%</text>
+<text x="904" y="151" font-size="18" fill="#92e5c4" text-anchor="end">16.46%</text>
+<text x="1045" y="151" font-size="18" fill="#92e5c4" text-anchor="end">+7.22</text>
+<text x="34" y="197" font-size="18">841 · ag405</text><rect x="222" y="180" width="120.29242038787737" height="8" rx="2" fill="#9faea7"/><rect x="222" y="193" width="148.29682517236503" height="9" rx="2" fill="#92e5c4"/>
+<text x="776" y="197" font-size="18" fill="#c5cfc9" text-anchor="end">15.93%</text>
+<text x="904" y="197" font-size="18" fill="#92e5c4" text-anchor="end">19.64%</text>
+<text x="1045" y="197" font-size="18" fill="#92e5c4" text-anchor="end">+3.71</text>
+<text x="34" y="243" font-size="18">841 · w00</text><rect x="222" y="226" width="388.78191236744453" height="8" rx="2" fill="#9faea7"/><rect x="222" y="239" width="384.1191011837203" height="9" rx="2" fill="#ffb975"/>
+<text x="776" y="243" font-size="18" fill="#c5cfc9" text-anchor="end">51.49%</text>
+<text x="904" y="243" font-size="18" fill="#ffb975" text-anchor="end">50.88%</text>
+<text x="1045" y="243" font-size="18" fill="#ffb975" text-anchor="end">-0.62</text>
+<text x="34" y="289" font-size="18">9B</text><rect x="222" y="272" width="293.68038060736575" height="8" rx="2" fill="#9faea7"/><rect x="222" y="285" width="317.56220107736857" height="9" rx="2" fill="#92e5c4"/>
+<text x="776" y="289" font-size="18" fill="#c5cfc9" text-anchor="end">38.90%</text>
+<text x="904" y="289" font-size="18" fill="#92e5c4" text-anchor="end">42.06%</text>
+<text x="1045" y="289" font-size="18" fill="#92e5c4" text-anchor="end">+3.16</text>
+<text x="34" y="335" font-size="18">814</text><rect x="222" y="318" width="185.241354674544" height="8" rx="2" fill="#9faea7"/><rect x="222" y="331" width="213.54623809925013" height="9" rx="2" fill="#92e5c4"/>
+<text x="776" y="335" font-size="18" fill="#c5cfc9" text-anchor="end">24.54%</text>
+<text x="904" y="335" font-size="18" fill="#92e5c4" text-anchor="end">28.28%</text>
+<text x="1045" y="335" font-size="18" fill="#92e5c4" text-anchor="end">+3.75</text>
+<text x="34" y="381" font-size="18">500P2</text><rect x="222" y="364" width="417.13097550668374" height="8" rx="2" fill="#9faea7"/><rect x="222" y="377" width="425.0953769136784" height="9" rx="2" fill="#92e5c4"/>
+<text x="776" y="381" font-size="18" fill="#c5cfc9" text-anchor="end">55.25%</text>
+<text x="904" y="381" font-size="18" fill="#92e5c4" text-anchor="end">56.30%</text>
+<text x="1045" y="381" font-size="18" fill="#92e5c4" text-anchor="end">+1.05</text>
+<text x="34" y="427" font-size="18">343P · infrared</text><rect x="222" y="410" width="168.89659268791078" height="8" rx="2" fill="#9faea7"/><rect x="222" y="423" width="170.59834246126312" height="9" rx="2" fill="#92e5c4"/>
+<text x="776" y="427" font-size="18" fill="#c5cfc9" text-anchor="end">22.37%</text>
+<text x="904" y="427" font-size="18" fill="#92e5c4" text-anchor="end">22.60%</text>
+<text x="1045" y="427" font-size="18" fill="#92e5c4" text-anchor="end">+0.23</text>
+<text x="34" y="473" font-size="15" fill="#becac3">The three views of PHerc. 841 informed filter selection. Changes use unrounded scores.</text></g></svg>
