@@ -83,6 +83,7 @@ figcaption{min-height:32px;padding:4px 10px}.toolbar{margin:10px 0}.toolbar{gap:
 <div class="actions" role="group" aria-label="Comparison">
 <button id="tones" aria-pressed="true">Compare</button>
 <button id="changes" aria-pressed="false">Show changes</button>
+<select id="focus" aria-label="Suggestions" hidden><option value="all">All changes</option><option value="ink">Possible ink</option></select>
 <button id="jump" hidden>Next change</button>
 <label id="budgetRow" hidden><select aria-label="Review area" id="budget"><option value="20">Top 20%</option><option value="10">Top 10%</option><option value="5">Top 5%</option><option value="1">Top 1%</option></select></label>
 </div>
@@ -104,7 +105,8 @@ figcaption{min-height:32px;padding:4px 10px}.toolbar{margin:10px 0}.toolbar{gap:
 <details>
 <summary>What am I seeing?</summary>
 <p>Higher prediction scores mean stronger evidence for ink. Bounded mixes local diffusion with directional support, then limits changes to four brightness levels. A faint stroke can become easier to see, but narrow gaps can disappear. Always inspect the original. No text is generated.</p>
-<p>Show changes keeps the same review area on each side. The right panel marks where selection weight rose or fell. Equal scores share the remaining area. Next change alternates entering and leaving pixels where available. It prioritises large score and selection changes, with one example per direction in each 32-pixel square. Examples indicate disagreement, not confirmed mistakes. The calculation uses this window only, including unlabelled pixels. Research results use full labelled regions and may differ.</p>
+<p>Show changes keeps the same review area on each side. The right panel marks where selection weight rose or fell. Equal scores share the remaining area. All changes alternates entering and leaving pixels where available. It prioritises large score and selection changes, with one example per direction in each 32-pixel square. Examples indicate disagreement, not confirmed mistakes. The calculation uses this window only, including unlabelled pixels. Research results use full labelled regions and may differ.</p>
+<p><b>Possible ink</b> only suggests points whose selection weight rose. It prioritises increases near pixels already selected in the original map. For each candidate it multiplies the increase by the mean input selection weight in a 25 × 25 neighbourhood, excluding the centre. It keeps one point per 32 × 32 square. This can find a weak stroke or highlight a gap that should stay open. It may miss isolated marks. The maps, colours and thresholds are identical in both modes.</p>
 <p>Use a greyscale, opaque 8-bit PNG or a two-dimensional, C-order uint8 .npy file, up to 4 million pixels. The reader uses a window of up to 512 × 512 pixels with extra context around it. Images have the expected stroke scale at roughly 9 µm per pixel. Use the Python reader for TIFF, Zarr, larger images or scale conversion. Demo strokes are simulated and carry no historical meaning.</p>
 </details>
 </main>
@@ -183,6 +185,39 @@ function changeQueue(a,b,w,pct){
   const all=[];
   for(let i=0;i<Math.max(...lists.map(v=>v.length));i++)for(const v of lists)if(v[i])all.push(v[i]);
   return all;
+}
+// Prioritise a gain surrounded by input support or a loss on a quiet background.
+// Scores and cutoffs never change. Use the actual window support at its edges.
+function contextQueue(a,b,w,pct){
+  const qa=quota(a,pct),qb=quota(b,pct),h=a.length/w,d=w+1;
+  const sums=new Float64Array(d*(h+1)),cells=[new Map(),new Map()];
+  for(let y=0;y<h;y++){
+    let row=0;
+    for(let x=0;x<w;x++){
+      row+=selection(a[y*w+x],qa);
+      sums[(y+1)*d+x+1]=sums[y*d+x+1]+row
+    }
+  }
+  for(let i=0;i<a.length;i++){
+    const original=selection(a[i],qa),delta=selection(b[i],qb)-original;
+    if(!delta)continue;
+    const x=i%w,y=Math.floor(i/w),x0=Math.max(0,x-12),x1=Math.min(w,x+13);
+    const y0=Math.max(0,y-12),y1=Math.min(h,y+13);
+    const total=sums[y1*d+x1]-sums[y0*d+x1]-sums[y1*d+x0]+sums[y0*d+x0];
+    const n=(x1-x0)*(y1-y0)-1,local=n?Math.max(0,Math.min(1,(total-original)/n)):.5;
+    const rank=Math.abs(delta)*(delta>0?local:1-local);
+    const cell=Math.floor(x/32)+Math.floor(y/32)*Math.ceil(w/32);
+    const items=cells[Number(delta<0)];
+    if(!items.has(cell)||rank>items.get(cell).rank)items.set(cell,{x,y,rank,sign:Math.sign(delta)})
+  }
+  const lists=cells.map(m=>[...m.values()].sort((p,q)=>q.rank-p.rank||p.y-q.y||p.x-q.x));
+  const all=[];
+  for(let i=0;i<Math.max(...lists.map(v=>v.length));i++)for(const v of lists)if(v[i])all.push(v[i]);
+  return all
+}
+function reviewQueue(a,b,w,pct,focus){
+  if(focus==="ink")return contextQueue(a,b,w,pct).filter(p=>p.sign>0);
+  return changeQueue(a,b,w,pct)
 }
 function parseArray(buffer){
   const b=new Uint8Array(buffer),v=new DataView(buffer);
@@ -301,13 +336,16 @@ function paint(){
   });
   $("budgetRow").hidden=!selected;
   $("leftTitle").innerHTML=selected?'Input selection <span class="muted">Top '+pct+'%</span>':'Input map <span class="muted">Original</span>';
-  queue=selected?changeQueue(input,bounded,w,pct):[];at=-1;
+  const focus=$("focus").value,inkOnly=focus==="ink";
+  $("focus").hidden=!selected;
+  queue=selected?reviewQueue(input,bounded,w,pct,focus):[];at=-1;
   $("jump").hidden=!selected;$("jump").disabled=!queue.length;
-  $("jump").textContent=queue.length?"Next change":"No changes";
+  $("jump").textContent=queue.length?(inkOnly?"Next candidate":"Next change"):(inkOnly?"No additions":"No changes");
   $("tones").setAttribute("aria-pressed",String(!selected));$("changes").setAttribute("aria-pressed",String(selected));
   $("right").innerHTML=selected?'Changes <span class="muted">Same area</span>':'Bounded <span class="teal">Up to ±4 levels</span>';
   $("guide").innerHTML=selected?'<b class="teal">Teal enters</b> · <b class="gold">Amber leaves</b> · White stays selected. Use Next change to zoom to a disagreement.':'Click to pin a point. Zoom and drag to move both images. Choose <b>Show changes</b> to find pixels that switch rank.';
-  if(selected&&!queue.length)$("guide").textContent="Both maps select the same pixels at this review area. Try another percentage or compare the scores directly.";
+  if(selected&&inkOnly)$("guide").innerHTML='<b class="teal">Possible ink</b> · Next candidate looks for increases near existing marks. Check for a filled gap in the original. Amber still shows losses.';
+  if(selected&&!queue.length)$("guide").textContent=inkOnly?"No additions here. Try another review area or All changes.":"Both maps select the same pixels at this review area. Try another percentage or compare the scores directly.";
   $("summary").textContent=selected?moved.toFixed(1)+" pixel equivalents exchanged · "+common.toFixed(1)+" retained":($("stretch").checked?"Shared input contrast, "+Math.round(low/256)+"–"+Math.round(high/256):"Same brightness range on both sides");
   draw()
 }
@@ -347,7 +385,7 @@ $("jump").onclick=()=>{
   if(!queue.length)return;
   at=(at+1)%queue.length;
   const {x,y,sign}=queue[at];pin={x,y};zoom=4;cx=x+.5;cy=y+.5;clamp();draw();
-  $("readout").textContent+=" · "+(sign>0?"Enters":"Leaves")+" · "+(at+1)+" of "+queue.length+" examples";
+  $("readout").textContent+=" · "+(sign>0?"Selection rises":"Selection falls")+" · "+(at+1)+" of "+queue.length+" examples";
 };
 function scale(factor){
   zoom=Math.min(16,Math.max(1,zoom*factor));
@@ -380,19 +418,20 @@ for(const c of views){
     if(zoom>1){cx=pin.x+.5;cy=pin.y+.5;clamp()}draw()
   }
 }
-$("demo").onclick=()=>{ticket++;selected=false;$("stretch").checked=false;analyse(synthetic())};
+$("demo").onclick=()=>{ticket++;selected=false;$("focus").value="all";$("stretch").checked=false;analyse(synthetic())};
 $("open").onclick=()=>$("file").click();
 $("file").onchange=()=>{const f=$("file").files[0];if(f)load(f);$("file").value=""};
 $("go").onclick=()=>{try{analyse(current,$("x").valueAsNumber,$("y").valueAsNumber)}catch(e){err(e.message)}};
 $("tones").onclick=()=>{selected=false;paint()};$("changes").onclick=()=>{selected=true;paint()};
 $("budget").onchange=$("stretch").onchange=paint;
+$("focus").onchange=()=>{paint();if(queue.length)$("jump").click()};
 $("plus").onclick=()=>scale(2);$("minus").onclick=()=>scale(.5);$("fit").onclick=fit;
 $("download").onclick=()=>{
   const out=document.createElement("canvas"),a=views[0],b=views[1];
   out.width=Math.max(a.width+b.width+16,680);out.height=Math.max(a.height,b.height)+110;
   const ctx=out.getContext("2d");ctx.fillStyle="#151a17";ctx.fillRect(0,0,out.width,out.height);
   ctx.font="bold 16px system-ui";ctx.fillStyle="#f7f2e7";ctx.fillText("Strata · "+($("badge").textContent==="Scroll prediction"?current.name:$("badge").textContent)+" · Input",8,24);
-  ctx.fillText(selected?"Changes within top "+$("budget").value+"%":"Bounded",out.width/2+6,24);
+  ctx.fillText(selected?($("focus").value==="ink"?"Possible ink · ":"Changes · ")+"Top "+$("budget").value+"%":"Bounded",out.width/2+6,24,out.width/2-16);
   ctx.drawImage(a,0,36);ctx.drawImage(b,out.width/2+6,36);
   ctx.font="14px system-ui";ctx.fillText((selected?"Teal enters · Amber leaves · White stays selected":"Shared brightness range") + ($("stretch").checked?" · Contrast boosted":"")+" · Zoom "+zoom+"×",8,out.height-40,out.width-16);
   ctx.fillText($("readout").textContent,8,out.height-14,out.width-16);
@@ -417,7 +456,7 @@ function showExample(item){
   $("name").textContent=current.name;$("status").textContent="512 × 512 · analysis window";
   $("coords").hidden=true;
   record={input:array(item.a),bounded:array(item.b),x:item.origin[1],y:item.origin[0],w:512,h:512};
-  selected=true;$("budget").value="20";$("stretch").checked=false;fit();paint()
+  selected=true;$("focus").value="all";$("budget").value="20";$("stretch").checked=false;fit();paint()
 }
 if(presets.length){
   $("real").hidden=false;

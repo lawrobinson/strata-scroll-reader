@@ -12,6 +12,27 @@ Choose **Show changes** to check which faint marks enter and leave a fixed revie
 
 For full-size tiled TIFFs, Zarr arrays and optional registration use the Python workflow below. The standalone page accepts compact maps up to 4 million pixels, processes a window of up to 512 pixels per side and assumes the input is already on the analysis grid. Run `python3 verify_viewer.py` with Node.js installed to check the browser implementation against Python.
 
+## Find possible ink
+
+Choose **Show changes → Possible ink → Next candidate**. Switching to Possible ink jumps to the first suggestion if there is one. Use **Compare** to examine the mark at the same zoom. Look for a stroke continuing through the point, a gap between strokes or a nearby fibre. Switch back to **All changes** to see both gains and losses.
+
+The queue looks for increased selection weight near existing marks. It multiplies the increase by the mean original selection weight in a 25 × 25 neighbourhood, excluding the point itself and clipping to the window. It keeps the highest product in each 32 × 32 cell. The maps and thresholds stay fixed. An isolated stroke may have little support. A surrounded gap can have too much.
+
+### Does the order help?
+
+At a 20% review area we compared the first ten additions in each order, or all additions when fewer were available. We used 150 non-overlapping 256 × 256 windows outside the example regions on five previously studied manuscripts. Both orders used the same 1,443 suggestions by count. The worker calculated the queues before looking up annotations.
+
+| Order | Labelled ink | Labelled blank | Unlabelled | Ink share among labelled points |
+|---|---:|---:|---:|---:|
+| All changes, additions only | 466 | 573 | 304 | 44.85% |
+| Possible ink | 487 | 557 | 299 | 46.65% |
+
+This found 21 more labelled ink points in the same review budget. Ink counts rose in 27 windows, fell in 18 and tied in 105. On PHerc. 500P2 both ink and blank counts increased. Unknown points were excluded only from the percentages. This is a development comparison of a search order. The underlying recall is unchanged.
+
+The six original windows informed the choice to focus on additions. There the first ten additions per window yielded 37 versus 45 labelled ink points. At twenty they yielded 78 versus 80, with more labelled blanks in the new order. Reordering both gains and losses hurt the first ten mixed suggestions, so All changes remains the default.
+
+For the additional comparison we took all complete, grid-aligned groups of four 128 × 128 evaluation tiles outside the example windows. Only tiles in the labelled evaluation packs can contribute. The 64-pixel input halos can overlap. To replay on separately held 1.4 packs, run `python3 focus_replay.py /path/to/packs` with NumPy 2 and Node.js. It uses the browser queue code. The tests in `verify_viewer.py` also check the queue against direct neighbourhood counts and verify the score maps stay unchanged.
+
 ## Try a real scroll
 
 With Python 3.11+, NumPy 2 and system libtiff, choose a reference field below. The following command retrieves one public prediction from the Vesuvius Challenge, verifies its source and two output checksums, then builds a local comparison. PHerc. 814 is approximately 9 MB. Review the [data terms](https://scrollprize.org/data) before downloading. The temporary TIFF is discarded when the command exits.
